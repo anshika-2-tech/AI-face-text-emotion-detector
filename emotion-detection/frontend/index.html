@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emotion Detector AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-wrap">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="page-wrap">
+
+    <!-- Header -->
+    <header class="hero">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        AI Powered · Real-time Analysis
+      </div>
+      <h1 class="hero-title">
+        <span class="gradient-text">Emotion</span>
+        <span class="white-text"> Detector</span>
+      </h1>
+      <p class="hero-sub">Understand emotions from faces &amp; text using advanced AI</p>
+    </header>
+
+    <!-- Tab switcher -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-face" onclick="switchTab('face')">
+        <span class="tab-icon">📷</span>
+        <span>Face Detection</span>
+      </button>
+      <button class="tab-btn" id="tab-text" onclick="switchTab('text')">
+        <span class="tab-icon">💬</span>
+        <span>Text Analysis</span>
+      </button>
+      <div class="tab-slider" id="tab-slider"></div>
+    </div>
+
+    <!-- ── FACE PANEL ── -->
+    <section class="panel active" id="face-panel">
+      <div class="glass-card">
+
+        <!-- Camera view -->
+        <div class="cam-wrap" id="cam-wrap">
+          <video id="video" autoplay playsinline></video>
+          <canvas id="canvas"></canvas>
+
+          <!-- Scan overlay (shown while detecting) -->
+          <div class="scan-overlay" id="scan-overlay">
+            <div class="scan-line"></div>
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+          </div>
+
+          <!-- Idle state -->
+          <div class="cam-idle" id="cam-idle">
+            <div class="cam-idle-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+              </svg>
+            </div>
+            <p>Camera is off</p>
+            <span>Click "Start Camera" to begin</span>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="btn-row">
+          <button class="btn btn-start" id="btn-start" onclick="startCamera()">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Start Camera
+          </button>
+          <button class="btn btn-capture" id="btn-capture" onclick="captureAndDetect()" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20.94 11A8.994 8.994 0 0012 3a8.994 8.994 0 00-8.94 8m0 2A8.994 8.994 0 0012 21a8.994 8.994 0 008.94-8"/></svg>
+            Detect Emotion
+          </button>
+          <button class="btn btn-stop" id="btn-stop" onclick="stopCamera()" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+            Stop
+          </button>
+        </div>
+
+        <!-- Result -->
+        <div class="result-card" id="face-result" hidden>
+          <div class="result-inner">
+            <div class="result-emoji-wrap">
+              <div class="result-emoji" id="face-emoji"></div>
+              <div class="emoji-ring"></div>
+            </div>
+            <div class="result-info">
+              <div class="result-label" id="face-label"></div>
+              <div class="result-sub">Detected emotion</div>
+              <div class="conf-wrap" id="face-conf-wrap">
+                <div class="conf-label">
+                  <span>Confidence</span>
+                  <span id="face-conf-pct"></span>
+                </div>
+                <div class="conf-track">
+                  <div class="conf-fill" id="face-conf-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- All emotions mini bars -->
+          <div class="all-emotions" id="face-all-emotions"></div>
+        </div>
+
+        <div class="error-msg" id="face-error" hidden></div>
+        <div class="loader-wrap" id="face-loader" hidden>
+          <div class="loader-ring"></div>
+          <span>Analyzing...</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── TEXT PANEL ── -->
+    <section class="panel" id="text-panel" hidden>
+      <div class="glass-card">
+
+        <div class="text-area-wrap">
+          <label class="field-label" for="emotion-text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            What's on your mind?
+          </label>
+          <textarea
+            id="emotion-text"
+            class="text-field"
+            placeholder="Type something... e.g. 'I'm so excited about this!' or 'Today was really tough.'"
+            rows="5"
+            maxlength="1000"
+          ></textarea>
+          <div class="text-meta">
+            <span class="char-count" id="char-count">0 / 1000</span>
+            <span class="hint">Ctrl+Enter to analyze</span>
+          </div>
+        </div>
+
+        <!-- Quick examples -->
+        <div class="examples">
+          <span class="examples-label">Try:</span>
+          <button class="chip" onclick="setExample('I am so happy and excited today!')">😊 Happy</button>
+          <button class="chip" onclick="setExample('I feel really sad and lonely.')">😢 Sad</button>
+          <button class="chip" onclick="setExample('This makes me so angry!')">😠 Angry</button>
+          <button class="chip" onclick="setExample('I am terrified of what might happen.')">😨 Fear</button>
+          <button class="chip" onclick="setExample('Wow, I cannot believe this happened!')">😲 Surprise</button>
+        </div>
+
+        <button class="btn btn-analyze full" onclick="analyzeText()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          Analyze Emotion
+        </button>
+
+        <!-- Result -->
+        <div class="result-card" id="text-result" hidden>
+          <div class="result-inner">
+            <div class="result-emoji-wrap">
+              <div class="result-emoji" id="text-emoji"></div>
+              <div class="emoji-ring"></div>
+            </div>
+            <div class="result-info">
+              <div class="result-label" id="text-label"></div>
+              <div class="result-sub">Detected emotion</div>
+              <div class="conf-wrap" id="text-conf-wrap">
+                <div class="conf-label">
+                  <span>Confidence</span>
+                  <span id="text-conf-pct"></span>
+                </div>
+                <div class="conf-track">
+                  <div class="conf-fill" id="text-conf-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sentiment-row" id="sentiment-row"></div>
+        </div>
+
+        <div class="error-msg" id="text-error" hidden></div>
+        <div class="loader-wrap" id="text-loader" hidden>
+          <div class="loader-ring"></div>
+          <span>Analyzing...</span>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="footer">
+      Powered by Flask · OpenCV · TextBlob &nbsp;·&nbsp; Built with ❤️
+    </footer>
+
+  </div><!-- /page-wrap -->
+
+  <script src="app.js"></script>
+</body>
+</html>

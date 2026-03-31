@@ -1,0 +1,7 @@
+flask==3.0.3
+flask-cors==4.0.1
+opencv-python-headless==4.10.0.84
+textblob==0.18.0
+numpy>=2.0.0
+Pillow>=10.4.0
+gunicorn==22.0.0
